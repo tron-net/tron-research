@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=29mm,bottom=28mm,footskip=10mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{amsmath,booktabs,tabularx}
+\usepackage[hidelinks,pdfauthor={Misbah Khursheed},pdftitle={Tron: Runtime Memory and Rewiring}]{hyperref}
+\pagestyle{plain}
+\setlength{\parindent}{1.45em}
+\setlength{\emergencystretch}{1.8em}
+\renewcommand{\arraystretch}{1.16}
+\makeatletter
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\enspace}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-15pt}{8pt}{\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-13pt}{6pt}{\normalsize\bfseries}}
+\newcommand{\tablecaption}[1]{\par\vskip 7pt\refstepcounter{table}\noindent
+  \textbf{Table \thetable\ |} #1\par}
+\makeatother
+\newenvironment{results}{\par\vskip 10pt\noindent\begin{minipage}{\linewidth}
+  \small\setlength{\tabcolsep}{5pt}\noindent\ignorespaces}{\end{minipage}\par\vskip 9pt}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{6mm}
+{\fontsize{17}{21}\selectfont\bfseries Tron: Runtime Memory and Rewiring\par}
+\vspace{5mm}
+Misbah Khursheed\\[4pt]
+\texttt{m.misbahkhursheed@gmail.com}
+\vspace{7mm}
+
+{\Large\bfseries Abstract}
+\end{center}
+\noindent
+Tron (Topologically Rewiring Organismic Network) investigates networks that
+change their state, associations and eventually connectivity during operation.
+We describe the v3 substrate and a series of small experiments, separating the
+language model from task-specific memory and graph prototypes. In a reported
+single-seed equal-matrix-FLOPs comparison, Tron v3 trails a transformer on web
+and chat bits per byte, but leads on selected long-context and stateful probes.
+A one-shot teaching experiment exposes both effective correction and severe
+address collisions. Later prototypes use a collision-free bounded lookup and a
+learned controller for live links; their structure supplies important advantages
+on their respective tasks. The available MNIST documentation describes a
+fixed-state model and a kNN baseline but does not substantiate a real-MNIST
+accuracy comparison. These results motivate a hybrid direction rather than a
+claim of general superiority.
+
+\section{Introduction}
+A model can learn from an input stream in more than one sense. Gradient training
+changes shared parameters over many examples; a running system can also retain
+an individual interaction, revise an association, or change which stored facts
+depend on which others. Tron explores this second form of adaptation. Its
+longer-term aim is a network whose organization can be rewired at run time as
+well as trained before deployment.
+
+The original Tron paper and v0 described pulse-driven nodes and modifiable
+connections \cite{original,v0}; v1 organized processing, logic and memory into
+distinct structures \cite{v1}. The v2 paper formalized a broader plastic,
+modular design \cite{v2}. The earlier 0.1.0 beta engine provides a node, root,
+pulse and scheduler implementation \cite{beta}. These are antecedents, not
+experimental evidence for every later design feature.
+
+Here we focus on the narrower evidence in the repository: a v3 language model,
+small associative-memory specialists, and a graph-controller experiment. The
+v3 language comparison uses fixed topology; the later graph prototype tests
+runtime edge edits separately. A capable memory component does not by itself
+establish a capable language model.
+
+\newpage
+\section{Architecture}
+The v3 design maps token IDs through an embedding into recurrent residual planes
+and returns tied token logits \cite{design}. Plane registers carry information
+between chunks; local lag and neighbor interactions and grouped logic supply
+additional computation. A router selects sites and allocates extra visits, while
+a competitive workspace broadcasts a pooled signal. Fixed geometry and bounded
+state make batch execution tractable, but do not provide arbitrary graph edits.
+
+A memory column combines distinct channels. Corrective rows move a stored value
+toward a new value rather than simply adding evidence; collisions can make
+unrelated facts compete. Episodic slots admit and retrieve selected records by
+similarity and age. Eligibility traces and local fast weights use reward or a
+forecast error. A protected slow channel replays selected prior records at
+internal pauses. These mechanisms are intended to support different time scales,
+not to imply biological equivalence or guaranteed consolidation.
+
+\begin{results}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Component} & \textbf{Role and boundary}\\\midrule
+Recurrent planes & Carry and transform stream state across chunks.\\
+Corrective rows & Update addressed associations; finite addresses can collide.\\
+Episodes and slow state & Retrieve selected records and replay into protected rows.\\
+Eligibility & Modulate bounded local updates using feedback or forecast error.\\
+Logic, routing, workspace & Process selected sites and broadcast pooled activity.\\
+Profiles & Save detached per-user state; isolation must be tested.\\
+\bottomrule
+\end{tabularx}
+\tablecaption{V3 design components. Later experiments isolate or replace parts of
+this substrate; they are not all evaluations of the full language model.}
+\end{results}
+
+The main v3 comparison freezes topology and carries bounded state without
+attention over the full token history. Runtime memory updates are therefore
+not the same as learned structural rewiring. In the separate Round 19 graph,
+a controller chooses live links or snapshots and an executor updates an
+explicit graph. Its discrete interface and bounded graph are part of the
+experimental setup, not a capability demonstrated for unconstrained text.
+
+\topic{Cost accounting}The reported language comparison matches estimated
+training matrix arithmetic, including attention products. Scans, pointwise
+operations and other costs are excluded from this ledger. Equal estimated FLOPs
+does not imply equal elapsed time, energy, inference cost or memory.
+
+\newpage
+\section{Experiments}
+\subsection{Equal-FLOPs language modelling: Round 13}
+The Round 13 results are summarized in the later research plans
+\cite{r19plan,r20plan}. At approximately $6.24\times10^{16}$ estimated training
+matrix FLOPs per arm, Tron has worse held-out web and chat bits per byte (bpb)
+than the transformer. The comparison is a single seed; lower bpb is better.
+
+\begin{results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Measure} & \textbf{Tron v3} & \textbf{Transformer}\\\midrule
+Web bpb & 1.3251 & 1.3046\\
+Chat bpb & 0.8564 & 0.8193\\
+Training time (s) & 7,639 & 3,055\\
+Long-context slice bpb, positions 512--1,024 & 1.718 & 1.758\\
+Reread gain (bpb) & 0.15 & $-0.01$\\
+Reversal return & 0.043 & 0.012\\
+Generation memory (MB) & 8.5 & 19.7\\
+\bottomrule
+\end{tabular*}
+\tablecaption{Reported Round 13 outcomes \cite{r19plan,r20plan}. Reread gain
+is first minus second read; Tron starts from a worse language-model baseline.
+Memory, speed, loss and reversal are distinct measures.}
+\end{results}
+
+The selected long slice and rereading favor Tron, as do the reported reversal
+and generation-memory probes. They do not reverse the overall language loss.
+The plan also reports that switching off delta or episodic memory changed bpb
+by at most 0.001. Small loss changes do not show that these paths are useful
+for general language modelling. The primary detailed run report is absent from
+this checkout, so the summary cannot resolve all measurement details.
+
+\subsection{One-shot binding and correction: Round 15}
+The CPU pilot exposes explicit sensor addresses and trains a small event model,
+not a language front end \cite{r15}. After one binding and 128 interfering
+events, Tron reaches 100.0\% mean accuracy across three seeds, versus 93.1\%
+for the full-history transformer. The paired interval includes zero, so the
+binding advantage is inconclusive. On correction after the same gap, Tron
+scores 100.0\%, the window transformer 13.2\%, the full-history transformer
+6.2\%, and the GRU 10.7\%.
+
+Removing corrective subtraction from the trained update reduces long-gap
+correction to 0.0\%; an independently trained additive specialist reaches
+3.0\%. This supports the role of replacement in this task. Explicit sensor
+routing favors Tron, however, and full attention is not inherently unable to
+solve the problem. The intervals are exploratory, with three seeds and multiple
+comparisons; they do not establish a general limitation of transformers.
+
+\newpage
+\subsection{Teach, interrupt, recall: Rounds 16--17}
+Round 16 teaches structured associations with weights frozen at evaluation
+\cite{r16}. At the approximately 400k-parameter setting, recall is 99.1\%
+both immediately and after 10,000 unrelated events; one correction after that
+gap succeeds 98.1\% of the time. At the 200k setting, recall falls from 99.1\%
+to 10.2\% over that gap. With distractors restricted to disjoint rows, it remains
+99.1\%. The comparison changes both model and bank size, so it cannot isolate
+parameter count. It demonstrates the importance of address collisions.
+
+\begin{results}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Round 16 arm} & \textbf{Immediate} & \textbf{10k gap} & \textbf{Correction at 10k}\\\midrule
+Tron, 400k & 99.1\% & 99.1\% & 98.1\%\\
+Tron, 200k & 99.1\% & 10.2\% & 80.6\%\\
+Full transformer, 400k & 77.8\% & 14.8\% & 19.4\%\\
+\bottomrule
+\end{tabular*}
+\tablecaption{Three-seed means from the Round 16 CPU sweep. Correction is
+accuracy on the new answer after one correction at the long gap. The full
+transformer was trained on much shorter sequences \cite{r16}.}
+\end{results}
+
+Round 17 proposes a matched-parameter and estimated-compute comparison with
+full-context attention and longer training histories. The available report is
+a small CPU smoke test only, with three decisions per gap after three updates;
+it is a pipeline check, not evidence of final model quality \cite{r17}.
+
+\subsection{Corrective bank: Round 18}
+Round 18 gives each possible name a deterministic product address, learns a
+value codec and stores redundant copies for correction \cite{r18}. Distinct names
+cannot evict each other in the full bank. This is effectively a perfect-address
+lookup table for the bounded name universe, not learned discovery of arbitrary
+addresses. It assumes structured fields and queries only taught names.
+Folding the bank into fewer rows exposes collision costs. The design reserves
+98,304 bytes for 16,384 possible names; the capacity sweep does not establish
+accuracy at that limit.
+
+The local smoke scores 2/3 recall at each tested gap through 10k and 3/3
+corrections per vocabulary, using a tiny probe. A later plan summarizes a
+longer run with retention through 100k events \cite{r19plan}, but the primary
+full report is absent here. The full protocol has only three decisions per
+seed at that gap. These results support testing bounded associative storage,
+not a claim of general language understanding or unbounded memory.
+
+\newpage
+\subsection{Learned topology rewiring: Round 19 Stage 0}
+Stage 0 asks a learned controller to distinguish live links from snapshots
+\cite{r19}. It learns from answer losses; an explicit executor maintains the
+graph. A redirect can therefore change the answers of dependent nodes without
+rewriting every child. Restoring edges, forcing links to snapshots, and forcing
+copies to links test whether the graph matters. A conventional pointer
+dictionary is an equivalence control, not an inferior neural baseline.
+
+The available CPU smoke reports 100\% live, copied and detached joint accuracy
+at all tested fan-outs, but only four test episodes per fan-out. A subsequent
+plan summarizes perfect live and preserved answers in a larger run and says a
+transformer controller sharing the graph succeeded on one of three seeds
+\cite{r20plan}. Thus the graph interface, not a uniquely Tron controller, can
+support success. The detailed primary run report is absent, and the available
+summary does not identify the successful seed; attribution to seed 219 cannot
+be verified here. This is a small structured task, not a demonstration of
+learned rewiring from open-ended natural language.
+
+\subsection{MNIST}
+The task-specific Tron MNIST implementation uses a preprocessed image field,
+class-local plastic columns, sparse roots, local updates and periodic rewiring
+\cite{mnist}. Its larger configuration has 83,488 persistent tensor numbers;
+this count includes indices and other state, and excludes data and temporary
+workspaces. The kNN episodic baseline instead retains a key per training image
+and scans those keys at inference. It is not the fixed-size Tron model.
+
+The available MNIST report explicitly says the new columns have not been run on
+MNIST and supplies only a synthetic CPU smoke test. It does not document the
+requested real-MNIST accuracy or training-time figures for either arm. A valid
+comparison requires the actual run report, selection protocol, device and timing
+boundaries; synthetic fixture accuracy cannot substitute for MNIST accuracy.
+
+\section{Discussion}
+The most promising behavior is localized, rapidly updated state: an addressed
+fact can persist across a stream and a replacement can avoid reinforcing a stale
+value. A graph can also propagate a changed source to linked dependents. These
+benefits depend on the address scheme, finite capacity, training distribution
+and executor. A conventional lookup or pointer graph can provide some of the
+same properties, making them essential baselines.
+
+The weakness is equally clear: the pure v3 language model loses overall bpb and
+training time in the reported matched-arithmetic comparison. Strong task-specific
+memory does not automatically yield strong text prediction. The Round 20 plan
+proposes combining a transformer with recurrent and graph state and comparing it
+against both a plain transformer and v3 under a shared ledger \cite{r20plan}.
+Its report states that training has not run and gives no performance verdict
+\cite{r20report}. The hybrid is a research direction, not a measured result.
+
+\newpage
+\section{Limitations}
+Most experiments are small, structured and synthetic. Several use supplied
+addresses, constrained fields or task-specific mechanisms, and extrapolate well
+beyond training sequence lengths. The Round 13 summary is single-seed; the
+Round 15 and 16 intervals rely on only three seeds. Small smoke tests are not
+estimates of deployment performance. Some later plan summaries refer to run
+reports absent from this checkout, limiting independent verification. Matching
+matrix FLOPs omits operations and does not match inference cost, elapsed time or
+energy. Long-context, profile isolation, natural-language generalization and
+accuracy at bank capacity require further controlled measurement.
+
+\section*{Conclusion}
+Tron provides a concrete test bed for runtime memory and structural edits.
+The experiments show useful behavior on narrow tasks alongside a clear language
+modelling deficit and important advantages built into the task interfaces. A
+well-controlled hybrid comparison and reproducible primary reports are needed
+to determine whether these mechanisms help on practical text workloads.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{original} M. Khursheed. \emph{Tron: Topologically Rewiring Organismic Network}. Repository: \texttt{tron/Tron-original.pdf}.
+\bibitem{v0} M. Khursheed. \emph{tron-v0: A Modular, Dynamic Neural Field Architecture for Emergent Computation}. Repository: \texttt{tron/tron-v0.pdf}.
+\bibitem{v1} M. Khursheed. \emph{Tron-v1}. Repository: \texttt{tron/Tron-v1-latest.pdf}.
+\bibitem{v2} M. Khursheed. \emph{TRON-v2: A Developmental, Plastic, Modular Neural Architecture for Persistent Adaptive Cognition}. Repository: \texttt{tron/TRON-v2.pdf}.
+\bibitem{beta} Tron 0.1.0 beta engine. Repository: \texttt{tron/tron-0.1.0-beta/}.
+\bibitem{design} Tron v3 design. \texttt{TRON3\_DESIGN.md}.
+\bibitem{r15} Round 15: What survives an intervening stream? \texttt{V4\_ROUND15.md}.
+\bibitem{r16} Round 16: Teach, interrupt, recall and correct. \texttt{V4\_ROUND16.md}.
+\bibitem{r17} Round 17: Tron and full-context transformer. \texttt{REPORT\_R17.md}.
+\bibitem{r18} Round 18: Constant-state associative recall. \texttt{V4\_ROUND18.md}.
+\bibitem{r19} Round 19: Tron Stage 0. \texttt{V4\_ROUND19.md}.
+\bibitem{r19plan} Tron model plan. \texttt{plans/r19/TRON\_MODEL\_PLAN.md}.
+\bibitem{r20plan} Hybrid plan. \texttt{plans/r20/HYBRID\_PLAN.md}.
+\bibitem{r20report} Round 20 report, incomplete. \texttt{runs/slate-v4/tron-r20-l4/REPORT\_R20.md}.
+\bibitem{mnist} Tron MNIST. \texttt{TRON\_MNIST.md}.
+\end{thebibliography}
+\end{document}
