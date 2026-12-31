@@ -1,0 +1,11 @@
+{
+  "vocab": 8193,
+  "seeds": [20, 120, 220],
+  "stage_a": {"d": 192, "layers": 4, "context": 256, "side": 128, "vocab": 8193, "p_inner": [1131, 1131, 1130, 1130], "h_inner": 677, "batch": 32, "updates": 1024, "episodes": 64, "wall_hours": 5.5, "dollars": 4.68, "forecast_hours": 4},
+  "stage_b": {"d": 512, "layers": 8, "context": 512, "side": 256, "vocab": 8193, "p_inner": [2816, 2816, 2816, 2816, 2816, 2816, 2816, 2816], "h_inner": 2473, "batch": 64, "updates": 8192, "episodes": 256, "wall_hours": 47, "dollars": 39.95, "forecast_hours": 38},
+  "switches": ["graph", "planes", "plastic", "delta", "episodes", "modulation", "sleep", "logic", "router", "workspace", "profile", "sparse", "adaptive", "graph_copies", "slots"],
+  "optimizer": {"betas": [0.9, 0.95], "eps": 1e-8, "matrix_weight_decay": 0.1, "clip": 1, "microbatch": 8, "warmup_fraction": 0.05, "final_lr_fraction": 0.1, "web_lr": 0.0006, "mixed_lr": 0.0002},
+  "gate_a": {"max_bpb_ratio": 1.1, "min_accuracy": 0.2, "min_h_minus_p": 0.05, "min_speed_ratio": 0.1},
+  "gate_b": {"max_bpb_upper": 0.02, "min_h_minus_p_lower": 0.05, "min_h_minus_t3_lower": -0.05},
+  "rate_usd_per_hour": 0.85, "rupees_per_dollar": 95, "reserve_seconds": 120, "checkpoint_seconds": 1800, "buffer_records": 4096
+}

@@ -1,0 +1,8 @@
+tron/
+*.log
+__pycache__/
+.venv/
+runs/
+*.pt
+*.pt.tmp
+.pytest_cache/

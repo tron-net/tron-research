@@ -1,0 +1,56 @@
+# Tron MNIST results
+
+Reference: [mnistmaxxing](https://github.com/diegoasua/mnistmaxxing) reports 99.33% in 0.976–0.998 s of M2 MacBook Air training; its inference time is not reported here. No end-to-end speed comparison can be established without the reference inference measurement.
+
+Training and inference are synchronized and timed separately. Inference is normalized to ms per 10,000 images (actual test count is listed below); the synthetic-data normalization is not an MNIST measurement. Preprocessing, configuration selection, and evaluation are excluded from training. Frontier times sum timed segments; their checkpoints are upper bounds and segmentation changes mini-batches.
+
+The kNN episodic baseline stores examples and scans them at inference. It is not Tron and is not eligible for a Tron record claim. Test results do not select configurations, seeds, or stopping points.
+
+## Runs and ablations
+
+| Model | Mode / arm | Seed | Device | Validation | Train ms | Inference ms / 10k | Test | State numbers | State MiB |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| Tron columns | speed / full | 0 | cpu | 98.50% | 19.906 | 131.127 | 100.00% | 83488 | 0.361 |
+| Tron columns | frontier / full | 0 | cpu | 98.50% | 21.010 | 127.611 | 100.00% | 83488 | 0.361 |
+| Tron columns | accuracy / full | 0 | cpu | 98.50% | 19.866 | 128.807 | 100.00% | 83488 | 0.361 |
+| kNN episodic baseline | speed / full | 0 | cpu | 100.00% | 7.303 | 151.162 | 100.00% | 198000 | 0.759 |
+| kNN episodic baseline | frontier / full | 0 | cpu | 100.00% | 7.377 | 146.999 | 100.00% | 198000 | 0.759 |
+| kNN episodic baseline | accuracy / full | 0 | cpu | 100.00% | 7.047 | 155.253 | 100.00% | 198000 | 0.759 |
+| Tron columns | ablation / full | 0 | cpu | 98.50% | 19.861 | 131.084 | 100.00% | 83488 | 0.361 |
+| Tron columns | ablation / rewire_off | 0 | cpu | 98.50% | 19.764 | 131.906 | 100.00% | 83488 | 0.361 |
+| Tron columns | ablation / reward_off | 0 | cpu | 98.50% | 19.447 | 129.902 | 100.00% | 83488 | 0.361 |
+| Tron columns | ablation / sleep_off | 0 | cpu | 98.50% | 19.497 | 129.091 | 100.00% | 83488 | 0.361 |
+
+Ablation arms reuse the full model configuration selected on the training holdout and differ only in the named mechanism; each is trained from scratch with the same seed.
+
+## Frontier
+
+| Model | Seed | 97% | 98% | 99% | 99.33% | @ 10 ms | @ 100 ms | @ 1 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tron columns | 0 | 3.357 ms | 3.357 ms | 3.357 ms | 3.357 ms | 100.00% | 100.00% | 100.00% |
+| kNN episodic baseline | 0 | 0.539 ms | 0.539 ms | 0.539 ms | 0.539 ms | 100.00% | 100.00% | 100.00% |
+| Tron columns | Best observed | 3.357 ms | 3.357 ms | 3.357 ms | 3.357 ms | 100.00% | 100.00% | 100.00% |
+| kNN episodic baseline | Best observed | 0.539 ms | 0.539 ms | 0.539 ms | 0.539 ms | 100.00% | 100.00% | 100.00% |
+
+Best-observed rows summarize the reported seeds descriptively; seeds are not selected on test accuracy.
+
+## Record comparison
+
+No full-size Tron speed run reached 99.33%; no speed record is established. The reference training time is 0.976–0.998 s and its inference time is unavailable; see the run table for this experiment’s training and inference times.
+
+## Accuracy comparison
+
+Best observed final accuracy: 100.00% (tron, speed, seed 0, 200 test examples). The request cites ~99.87% as a published comparison, not independently verified here.
+
+## Configurations and environment
+
+- tron speed / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
+- tron frontier / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
+- tron accuracy / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
+- knn speed / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}`. All validation trials: `[{"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.0, "k": 3, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.5, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.5, "k": 3, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}]`.
+- knn frontier / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}`. All validation trials: `[{"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.0, "k": 3, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.5, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.5, "k": 3, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}]`.
+- knn accuracy / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}`. All validation trials: `[{"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.0, "k": 3, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.5, "k": 1, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.5, "k": 3, "model": "knn", "resolution": 14, "validation_accuracy": 1.0}, {"edge_weight": 0.0, "k": 1, "model": "knn", "resolution": 28, "validation_accuracy": 1.0}, {"edge_weight": 0.0, "k": 3, "model": "knn", "resolution": 28, "validation_accuracy": 1.0}]`.
+- tron ablation / full, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
+- tron ablation / rewire_off, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": false, "roots": 64, "sleep": true, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
+- tron ablation / reward_off, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": false, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
+- tron ablation / sleep_off, seed 0: Linux-7.0.0-1021-aws-x86_64-with-glibc2.39; PyTorch 2.6.0+cpu; 1000 train, 200 holdout (split seed 1729), 200 test; zero gradient-trained parameters. Selected/arm config: `{"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": false, "validation_accuracy": 0.985}`. All validation trials: `[{"batch_size": 256, "columns_per_class": 8, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 32, "sleep": true, "validation_accuracy": 0.78}, {"batch_size": 256, "columns_per_class": 16, "model": "tron", "rate": 0.35, "reward": true, "reward_rate": 0.08, "rewire": true, "roots": 64, "sleep": true, "validation_accuracy": 0.985}]`.
